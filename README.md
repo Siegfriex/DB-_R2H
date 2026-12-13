@@ -15,6 +15,7 @@
 | `constellation_v2/history_close.js` · `data_ae_history/` · `data_match_history/` | 패턴 검색용 과거 수정종가 · AE 복원 이력 · 매칭 이력 |
 | `vercel.json` | 정적 배포 설정 (빌드 없음, 자료 캐시 헤더) |
 | `tests/smoke_test.py` | HTTP 스모크 테스트 (Playwright) |
+| `tools/apply_loader_patch.py` | 원본 HTML → 배포판 `index.html` 패치 (데이터 연결 통합) |
 
 실행 id: `20261213_135645_855297` (빌드 2026-12-13 14:09). 원자료(CSV · npz · parquet)와 빌드 스크립트는 올리지 않는다 — 여기에는 화면이 읽는 파생 JS 번들만 있다.
 
@@ -36,9 +37,15 @@ python tests/smoke_test.py --url https://<배포 주소>/
 
 ## 자료 갱신
 
-원 저장소에서 `build_constellation.py --run <RUN>` 등으로 다시 만든 뒤 `constellation_v2/` 아래 같은 이름의 파일을 덮어쓰고,
-`index.html` 정적 태그의 `?v=` 를 새 실행 id 로 바꾼 다음 `tests/smoke_test.py` 를 통과시키고 PR 을 연다.
+1. 원 저장소에서 `build_constellation.py --run <RUN>` 등으로 다시 만든 뒤 `constellation_v2/` 아래 같은 이름의 파일을 덮어쓴다
+2. 화면(HTML)이 바뀌었으면 원본을 다시 복사하고 로더 패치를 적용한다 — 실행 id 는 `data/index.js` 에서 읽어 정적 태그 `?v=` 까지 맞춘다
+   ```bash
+   cp <원본>/p3_zigzag_regime/P3_6_Dual_AE_Constellation_v2.html index.html
+   python tools/apply_loader_patch.py index.html
+   ```
+   (화면은 그대로이고 자료만 바뀌었으면 `index.html` 정적 태그 4개의 `?v=` 만 새 실행 id 로 바꾼다)
+3. `python tests/smoke_test.py` 를 통과시키고 PR 을 연다
 
 ## 배포
 
-Vercel 이 이 저장소에 연결돼 있다. `main` 에 머지하면 production, PR 은 preview 로 배포된다.
+Vercel 프로젝트 `db-r2h` 가 이 저장소에 연결돼 있다. production 브랜치는 `main` (https://db-r2h.vercel.app/), 다른 브랜치 · PR 은 preview (Vercel 로그인 필요)로 배포된다.
