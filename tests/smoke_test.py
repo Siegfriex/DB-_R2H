@@ -2,7 +2,7 @@
 
 사용:
     python tests/smoke_test.py                 # 로컬 http.server 를 띄워 검사
-    python tests/smoke_test.py --url https://<배포 주소>/   # 이미 떠 있는 배포를 검사
+    python tests/smoke_test.py --url https://<배포 주소>/ [--share "<_vercel_share 링크>"]   # 이미 떠 있는 배포를 검사
 
 통과 조건: 콘솔 error 0 · 페이지 예외 0 · HTTP ≥400 응답 0 · 모든 단계 OK.
 결과표와 스크린샷은 tests/out/ 에 남긴다 (git 제외).
@@ -68,7 +68,7 @@ def serve() -> tuple[str, socketserver.TCPServer]:
     return f"http://127.0.0.1:{httpd.server_address[1]}/", httpd
 
 
-def browser_checks(base: str) -> list[tuple[str, bool, str]]:
+def browser_checks(base: str, prime: str | None = None) -> list[tuple[str, bool, str]]:
     res, errors, bad = [], [], []
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
@@ -78,6 +78,8 @@ def browser_checks(base: str) -> list[tuple[str, bool, str]]:
         pg.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
         pg.on("response", lambda r: r.status >= 400 and bad.append(f"{r.status} {r.url}"))
         ready = "() => window.__READY === true"
+        if prime:   # 보호된 Vercel 배포: _vercel_share 링크를 한 번 열어 인증 쿠키를 받는다
+            pg.goto(prime, wait_until="load")
 
         # 1) 지정 기업 · 날짜로 열기
         t0 = time.time()
@@ -115,7 +117,8 @@ def browser_checks(base: str) -> list[tuple[str, bool, str]]:
             return {close: !!a && !!window.__CLOSE_HISTORY, ae: !!b, match: !!m, missingIsFalse: x === false}; }""", c)
         res.append(("loadData: history_close · ae · match · 없는 파일=false", all(r.values()), json.dumps(r)))
         bad[:] = [u for u in bad if "%EC%97%86" not in u and "없는파일" not in u]   # 일부러 부른 404 는 뺀다
-        errors[:] = [e for e in errors if "404" not in e]   # 같은 이유의 'Failed to load resource: 404' 콘솔 줄
+        # 같은 이유의 콘솔 줄: 로컬은 'Failed to load resource: 404', Vercel 은 404 쪽(text/plain + nosniff)의 MIME 거부
+        errors[:] = [e for e in errors if "404" not in e and "%EC%97%86" not in e and "없는파일" not in e]
 
         # 5) 패턴 검색: 가격 그림을 끌어 구간 선택 → 검색 결과 열림
         pg.reload(wait_until="load")
@@ -141,6 +144,8 @@ def browser_checks(base: str) -> list[tuple[str, bool, str]]:
         pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
         pg.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
         pg.on("response", lambda r: r.status >= 400 and bad.append(f"{r.status} {r.url}"))
+        if prime:
+            pg.goto(prime, wait_until="load")
         pg.goto(base + "?firm=999999", wait_until="load")
         pg.wait_for_function(ready, timeout=60_000)
         res.append(("없는 ?firm= → 기본 기업", pg.evaluate("() => F.code") == "005180", pg.evaluate("() => F.code")))
@@ -153,6 +158,7 @@ def browser_checks(base: str) -> list[tuple[str, bool, str]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", help="이미 떠 있는 배포 주소 (없으면 로컬 서버)")
+    ap.add_argument("--share", help="보호된 배포의 _vercel_share 링크 (쿠키를 먼저 받음)")
     a = ap.parse_args()
     rows = static_checks() if not a.url else []
     httpd = None
@@ -162,7 +168,7 @@ def main() -> int:
     elif not base.endswith("/"):
         base += "/"
     try:
-        rows += browser_checks(base)
+        rows += browser_checks(base, a.share)
     finally:
         if httpd:
             httpd.shutdown()
