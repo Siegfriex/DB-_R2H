@@ -361,15 +361,16 @@ header.app{padding-block:14px;gap:12px 20px}
 #rowDiff,#trPanel,#trTop{scroll-margin-top:6px}
 .diff-head,.diff-top,#rowDiff .cmp-leg{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .diff-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 12px}
-.diff-top button{justify-content:space-between;min-height:38px;padding:5px 8px;font-size:13px;white-space:pre;gap:3px}
+.diff-top button{justify-content:space-between;min-height:38px;padding:5px 8px;font-size:14px;white-space:pre;gap:3px}
 .diff-top .inc,.cmp-dt .pos{color:#B42A33}
 .diff-top .dec,.cmp-dt .neg{color:#1F5FB8}
 #diffHint{color:var(--c-action)}
 .cd-two{grid-template-columns:repeat(auto-fit,minmax(min(100%,555px),1fr));gap:16px}
-.cd-row,.cd-h{grid-template-columns:118px minmax(140px,1fr) 230px 12px;gap:6px;min-width:0}
+.cd-row,.cd-h{grid-template-columns:118px minmax(140px,1fr) 264px 12px;gap:6px;min-width:0}
 .cd-name{grid-row:1;flex-wrap:nowrap}
 .cd-svg{height:40px;max-width:none}
-.cd-num{grid-template-columns:58px 86px 86px}
+.cd-num{grid-template-columns:68px 98px 98px;font:var(--t4);font-variant-numeric:tabular-nums}   /* 12-14 숫자 = 본문 14px (이름 14px 보다 작던 위계 역전 수정, 열 폭 같이 넓힘) */
+.cd-h .cd-num{font:var(--t5);font-weight:700}
 .cd-h .cd-num span{white-space:normal;word-break:keep-all}
 .cd-sent,.cd-name .tip-code{display:none}
 .cd-row{height:48px;min-height:48px}
