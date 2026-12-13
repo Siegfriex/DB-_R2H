@@ -15,6 +15,7 @@
 | `constellation_v2/history_close.js` · `data_ae_history/` · `data_match_history/` | 패턴 검색용 과거 수정종가 · AE 복원 이력 · 매칭 이력 |
 | `vercel.json` | 정적 배포 설정 (빌드 없음, 자료 캐시 헤더) |
 | `tests/smoke_test.py` | HTTP 스모크 테스트 (Playwright) |
+| `tests/text_audit.py` · `mobile_audit.py` · `read_audit.py` | 글자 위계 · 겹침 · 넘침 / 모바일 가로 넘침 · 터치 영역 / 모바일 글자 대비 · 크기 검사 |
 | `tools/apply_loader_patch.py` | 원본 HTML → 배포판 `index.html` 패치 (데이터 연결 통합) |
 
 실행 id: `20261213_135645_855297` (빌드 2026-12-13 14:09). 원자료(CSV · npz · parquet)와 빌드 스크립트는 올리지 않는다 — 여기에는 화면이 읽는 파생 JS 번들만 있다.
