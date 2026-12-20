@@ -22,7 +22,7 @@
   <p>
     <a href="docs/R2H_%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf"><img src="https://img.shields.io/badge/Report-PDF_27p-B5382F?style=flat-square&amp;logo=readthedocs&amp;logoColor=white" alt="Research report PDF"></a>
     <a href="docs/R2H_%EC%97%B0%EA%B5%AC%EB%AA%85%EC%84%B8.pdf"><img src="https://img.shields.io/badge/Specification-PDF_21p-B5382F?style=flat-square&amp;logo=readthedocs&amp;logoColor=white" alt="Research specification PDF"></a>
-    <a href="R2H_%EC%9E%AC%ED%98%84%ED%8C%A8%ED%82%A4%EC%A7%80_%EA%B3%B5%EA%B0%9C%ED%8C%90.zip"><img src="https://img.shields.io/badge/Reproduction_package-ZIP-2E7D5B?style=flat-square" alt="Reproduction package ZIP"></a>
+    <a href="R2H_%EC%9E%AC%ED%98%84%ED%8C%A8%ED%82%A4%EC%A7%80.zip"><img src="https://img.shields.io/badge/Reproduction_package-ZIP-2E7D5B?style=flat-square" alt="Reproduction package ZIP"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/Code_license-MIT-64748B?style=flat-square" alt="Code license MIT"></a>
   </p>
 </div>
@@ -185,7 +185,7 @@ r=\frac{\sum_i (x_i-\hat{x}_i)^2}{\sum_i x_i^2},\qquad p=\frac{1}{T}\sum_{t=1}^{
 
 | 실행 방법 | 걸리는 시간 |
 |---|---|
-| 저장된 중간 결과를 읽어 실행 | 약 4분 |
+| ZIP을 풀고 그대로 실행 (저장된 중간 결과를 읽음) | 약 4분 |
 | 처음부터 모두 계산 (프로세스 3개) | 약 1시간 |
 
 ## 08. Repository Layout & Quick Start
@@ -194,7 +194,7 @@ r=\frac{\sum_i (x_i-\hat{x}_i)^2}{\sum_i x_i^2},\qquad p=\frac{1}{T}\sum_{t=1}^{
 DB-_R2H/ (DB_1220)
 ├── README.md
 ├── LICENSE
-├── R2H_재현패키지_공개판.zip      # notebook with outputs, models, results, documents
+├── R2H_재현패키지.zip             # everything: data, notebook, models, results, documents
 ├── docs/
 │   ├── R2H_연구보고서.pdf         # results and interpretation
 │   └── R2H_연구명세.pdf           # data, formulas, decision rules
@@ -204,15 +204,15 @@ DB-_R2H/ (DB_1220)
 ```bash
 git clone -b DB_1220 https://github.com/Siegfriex/DB-_R2H.git
 cd DB-_R2H
-unzip R2H_재현패키지_공개판.zip
-cd R2H_재현패키지_공개판
+unzip R2H_재현패키지.zip
+cd R2H_재현패키지
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 jupyter lab R2H_국면분류_연구.ipynb
 ```
 
-노트북에는 실행 결과가 저장되어 있어 열어 보기만 해도 모든 표와 그림을 볼 수 있다. 다시 실행하려면 패키지의 `data/README.md`에 적은 형식으로 주가 파일을 준비해야 한다.
+ZIP 하나에 주가 자료, 노트북, 학습된 모형, 결과표, 보고서와 명세가 모두 들어 있다. 노트북에는 실행 결과가 저장되어 있어 열어 보기만 해도 모든 표와 그림을 볼 수 있고, Run All을 누르면 약 4분 만에 같은 결과를 다시 만든다. 패키지 안의 `중간결과/` 폴더를 지우고 실행하면 비교 방법과 재학습까지 주가 자료에서부터 모두 다시 계산한다(약 1시간).
 
 ## 09. Limitations & Data Access
 
@@ -220,12 +220,12 @@ jupyter lab R2H_국면분류_연구.ipynb
 - **수익의 쏠림.** 기본 모형의 누적 수익률 50.3% 가운데 39.7%p가 두 기업에서 나왔다.
 - **평가 기간.** 2026년 한 해의 결과다. 이 자료는 연구를 진행하며 여러 번 봤으므로 실제 성과는 더 낮을 수 있다.
 - **재학습.** 난수 세 가지로만 확인했다.
-- **자료.** 주가 원자료는 제공처의 이용 조건에 따라 공개하지 않는다. 공개판 ZIP에는 주가 파일과 체결가가 든 표가 없다.
+- **자료.** 21개 기업의 주가는 KRX Open API와 ValueSearch, DB그룹 4개사의 주가는 FinanceDataReader와 Yahoo에서 받았다. 자료는 연구 목적으로만 쓰며, 다시 이용할 때는 각 제공처의 이용 조건을 따라야 한다.
 
 본 연구의 결과는 투자 권유가 아니다.
 
 ## 10. License & Attribution
 
-저장소의 자체 작성 코드와 문서는 [MIT License](LICENSE)를 따른다. 주가 자료는 포함하지 않으며 라이선스 대상이 아니다.
+저장소의 자체 작성 코드와 문서는 [MIT License](LICENSE)를 따른다. 패키지에 든 주가 자료는 MIT License의 대상이 아니며 각 제공처의 이용 조건을 따른다.
 
 Data source: KRX Open API, ValueSearch, FinanceDataReader, Yahoo Finance. 급등 사례 26건은 DB증권이 제시했다. 본 프로젝트는 학술 연구이며 자료 제공처나 DB증권의 공식 견해가 아니다.
