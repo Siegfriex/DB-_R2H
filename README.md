@@ -81,7 +81,7 @@
 
 ```mermaid
 flowchart TD
-    A[Daily prices and KOSPI index] --> B[25 indicators in 7 categories]
+    A[Daily prices and KOSPI index] --> B[25 features in 7 categories]
     B --> C1[Channel 1: firm state]
     B --> C2[Channel 2: similarity to market]
     C1 --> D[20-day window: 2 x 7 x 20 = 280 values]
